@@ -57,11 +57,69 @@ output:
 
 # Access point mikrotik
 
-## Paramétrage du routeur
+## Factory reset
 
-Se connecter au routeur avec l'outils winbox.
+Maintenir le bouton reset enfocé et branché le cable d'alimentation.
 
-Ajout des 2 bridge 
+Attendre que la LED user clignote puis relacher le bouton
 
-reste à attribuer ip au bridge cpnv
+## Paramétrage de l'AP
 
+Se connecter directement via un cable ethernet à l'appareil
+
+Ouvire la console winbox pour s'y connecter
+
+Le compte par défaut est **admin** : **aucune mot de passe**
+
+Verifier qu'il n'y a pas de DHCP configuré sous DHCP Server
+
+Desactiver le spanning-tree pour eviter que les ports du CPNV sautent
+
+Ajouter deux interfaces type bridge nommée WIFI et CPNV
+
+Attribuer une adresse IP au 2 interfaces
+
+- CPNV: 10.229.37.81/20
+- WIFI: 192.168.4.20/24
+
+Configurer un noueau profile de s'écurité pour attribuer un mot de passe au wifi
+
+clef wifi: testwifi
+
+Modifier l'interface wlan1 en changant le SSID et appliquer le profile de sécurité
+
+Appliquer l'interface wlan1 au bridge WIFI configuré précédament
+
+## Configuration du VPN
+
+## Prérequis
+
+Verifier que le routeur vitrtuel et l'AP puissent se pinger entre eux
+
+##  Configuration du VPN
+
+Ajouter une nouvelle interface type EoIP tunnel sur les deux appareils
+
+Sous Remote address ajouter l'IP de l'interface voision
+
+AP => IP rt virt
+
+RT VIRT => IP AP
+
+### Validation
+
+Input
+
+Depuis une machine du LAN, effectuer un ping vers l'interface WIFI de l'AP
+
+```
+ping 192.168.4.20
+```
+
+output
+
+```
+
+```
+
+## Configuration RADIUS 
