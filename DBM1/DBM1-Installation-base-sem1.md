@@ -19,6 +19,12 @@ Les machines ont été installées sur la version 17 pro de Vmware workstation.
 
 Un routeur mikrotik est en place pour le réseau virtuel.
 
+## Schéma d'infrastructure
+
+<img src="./assets/DBM1-infra.png" alt="DBM1-infra" style="zoom: 67%;" />
+
+
+
 ### Réseau
 
 Attribution d'une adresse IP pour la carte nat
@@ -302,6 +308,10 @@ network:
       - to: default
         via: 192.168.6.2
   version:
+```
+
+```
+netplan apply
 ```
 
 Verification de la résolution de nom pour joindre le domain
