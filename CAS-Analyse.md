@@ -6,7 +6,7 @@ Mettre en place une infastructure serveurs sous forme de conteneurs docker se co
 
 L'infrastructure local se composera de deux serveur, moodle et wordpress, aux-quels les utilisateurs vont pouvoir joindre via leur URL.
 
-Afin de garantir la sécurité du réseau local, un reverse proxy sera mise en place pour rediriger les différents demande de connexions fait par les utilisateurs. Ce serveur fera également office de CAS afin de simplifier l'authentification aux différentes ressources. 
+Afin de garantir la sécurité du réseau local, un reverse proxy sera mise en place pour rediriger les différents demandes de connexions fait par les utilisateurs. Ce serveur fera également office de CAS afin de simplifier l'authentification aux différentes ressources. 
 
 Les comptes utilisateurs seront stocké dans une base de données LDAP qui se trouvera sur un autre serveur. Le CAS pourra intéroger ce serveur à chaque demande de connexion.
 

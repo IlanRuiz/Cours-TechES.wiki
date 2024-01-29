@@ -19,7 +19,7 @@ Set-DhcpServerv4OptionValue -DnsServer 192.168.4.10 -DnsDomain secu04.loc -Route
 ```
 
 ```
-Add-DhcpServerInDC -DnsName secu04.loc
+Add-DhcpServerInDC -DnsName srvdc1.secu04.loc
 ```
 
 ### Validation
