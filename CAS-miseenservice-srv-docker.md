@@ -125,17 +125,135 @@ deb@cas-srv-docker:~$ docker compose version
 Docker Compose version v2.24.1
 ```
 
+## Execution sans SU ou SUDO
+
+Il faut créer un group nommé docker
+
+Ajouter les membres requis
+
+```
+sudo groupadd docker
+```
+
+```
+sudo usermod -aG docker $USER
+```
+
+Il faut se deconnecter de la session pour que les changements s'appliquent
+
+### Validation
+
+Input:
+
+```
+docker ps -a
+```
+
+output
+
+```
+deb@cas-srv-docker:~/docker-cas$ docker ps -a
+CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS         PORTS                                       NAMES
+ed5b1b22a96b   ubuntu/squid   "entrypoint.sh -f /e…"   6 minutes ago   Up 6 minutes   0.0.0.0:8080->3128/tcp, :::8080->3128/tcp   docker-cas-proxy-1
+```
+
 # Squid proxy
+
+## Configuration de base
+
+Test d'une configuration de base en tant que forward proxy
+
+Ajouter la section conrespondante au fichier docker-compose.yaml
+
+```
+version: "3"
+services:
+  proxy:
+    image: ubuntu/squid
+    ports:
+      - "8080:3128"
+    volumes:
+      - ./squid.conf:/etc/squid/squid.conf
+      - ./passwords:/etc/squid/passwords
+    restart: always
+```
+
+Les deux fichiers de configurations présent sont:
+
+​	squid.conf => configuration du proxy
+
+​	passwords => compte et mdp de l'utilisateur pour s'authentifier (test:test)
+
+### Validation
+
+input
+
+```
+sudo docker compose up -d
+```
+
+output:
+
+```
+deb@cas-srv-docker:~/docker-cas$ docker ps -a
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS                                       NAMES
+ed5b1b22a96b   ubuntu/squid   "entrypoint.sh -f /e…"   11 minutes ago   Up 11 minutes   0.0.0.0:8080->3128/tcp, :::8080->3128/tcp   docker-cas-proxy-1
+```
+
+![image-20240130084243699](./assets/image-20240130084243699.png)
+
+<img src="./assets/image-20240130084323965.png" alt="image-20240130084323965" style="zoom:50%;" />
 
 https://cloudinfrastructureservices.co.uk/how-to-setup-squid-proxy-docker-container-image/
 
-# Wordpress 
+# Wordpress
 
-https://www.digitalocean.com/community/tutorials/how-to-install-wordpress-with-docker-compose
+```
+...
+  db:
+    image: mysql:5.7
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: wordpress
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+
+  wordpress:
+    depends_on:
+      - db
+    image: wordpress:latest
+    ports:
+      - "8000:80"
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+
+volumes:
+    db_data:
+```
+
+*Essayer d'ajouter les mot de passe dans le fichier de variable d'environnements*
+
+https://www.hostinger.fr/tutoriels/docker-wordpress#Etape_2_%E2%80%93_Configuration_de_WordPress_sur_Docker
 
 # Moodle
 
-https://moodledev.io/general/app/development/setup/docker-images
+```
+version: "3"
+services:
+  proxy:
+    image: moodlehq/moodleapp:latest-test
+    ports:
+      - "8080:80"
+    restart: always
+```
+
+https://blog.programster.org/deploy-moodle-with-docker
 
 # OpenLDAP
 
