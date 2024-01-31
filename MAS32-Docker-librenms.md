@@ -99,3 +99,85 @@ sudo docker compose -f compose.yml up -d
 Par défaut l'accès au site se fait en http via l'IP de la machine hôte avec le port 8000
 
 Les paramètres sont a modifier dans les fichers `.env`
+
+## Nameserver
+
+Le nom s'applique via l'url par laquelle on atteint le serveur
+
+Ajouter un enregistrement dns ou une entrée dans le fichier hosts
+
+Exemple avec le fichier hosts
+
+```
+...
+# localhost name resolution is handled within DNS itself.
+#	127.0.0.1       localhost
+#	::1             localhost
+	10.10.10.168	librenms.mas32.local
+```
+
+Ensuite se rendre sous Global settings > System > Server
+
+Appliquer le nom
+
+![image-20240131175648928](./assets/image-20240131175648928.png)
+
+## Ajout clients
+
+### Debian
+
+```
+sudo apt install snmpd snmp libsnmp-dev
+```
+
+```
+sudo nano /etc/snmp/snmpd.conf
+```
+
+Ajouter
+
+```
+agentAddress udp:127.0.0.1:161,udp:<IP-CLIENT>:161
+rocommunity <COMMUNITY> <IP-SERVER-LIBRENMS>
+```
+
+```
+sudo sytemctl restart snmpd
+```
+
+### Windows 10 pro
+
+```
+Add-WindowsCapability -Online -Name "SNMP.Client~~~~0.0.1.0"
+Add-WindowsCapability -Online -Name "WMI-SNMP-Provider.Client~~~~0.0.1.0"
+```
+
+verification
+
+```
+Get-Service -Name snmp*
+```
+
+Aller dans les services et trouver service snmp
+
+sous onglet security 
+
+<img src="./assets/image-20240131194933857.png" alt="image-20240131194933857" style="zoom:67%;" />
+
+Autoriser les ports 161 et 162 dans le par-feu
+
+```
+netsh advfirewall firewall add rule name="SNMP UDP Port 161 In" dir=in action=allow protocol=UDP localport=161
+
+netsh advfirewall firewall add rule name="SNMP UDP Port 161 Out" dir=out action=allow protocol=UDP localport=161
+
+netsh advfirewall firewall add rule name="SNMPTRAP UDP Port 162 In" dir=in action=allow protocol=UDP localport=162
+
+netsh advfirewall firewall add rule name=" SNMPTRAP UDP Port 162 Out" dir=out action=allow protocol=UDP localport=162
+```
+
+Verifier également que l'ICMP est ouvert dans le par-feu
+
+### Ajout du device
+
+Sous l'onglet Add device, ajouter les informations requise
