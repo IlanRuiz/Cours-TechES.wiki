@@ -167,6 +167,158 @@ ADD LOG FILE
 GO
 ```
 
+### Modifier un fichier de données
+
+<img src="./assets/image-20240201153131275.png" alt="image-20240201153131275" style="zoom:67%;" />
+
+```
+USE TSQL;
+GO
+
+DBCC SHRINKFILE ('TSQL_2', 2);
+```
+
+### Réduire la taille d'une base de données
+
+<img src="./assets/image-20240201154834984.png" alt="image-20240201154834984" style="zoom:67%;" />
+
+```
+USE TSQL;
+GO
+
+DBCC SHRINKDATABASE (TSQL,10);
+```
+
+### Créer une table sur un groupe de fichiers
+
+```
+USE SSMS
+GO
+ALTER DATABASE SSMS
+ADD FILEGROUP TPSSMS;
+GO
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'TPSSMS_dat',
+    FILENAME ='/var/opt/mssql/data/TPSSMS_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=10MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP TPSSMS;
+GO
+CREATE TABLE CLIENTS (
+    numero  INT CONSTRAINT pl_clients PRIMARY KEY,
+    nom     NVARCHAR(50) NOT NULL,
+    prenom  NVARCHAR(50) NOT NULL,
+    adresse NVARCHAR(100),
+    codepostal CHAR(5),
+    ville   NVARCHAR(50)
+    ) ON TPSSMS;
+```
+
+<img src="./assets/image-20240201160318263.png" alt="image-20240201160318263" style="zoom:67%;" />
+
+### Créer une table partitionnée
+
+```
+USE SSMS
+GO
+ALTER DATABASE SSMS
+ADD FILEGROUP Ile_De_France;
+ALTER DATABASE SSMS
+ADD FILEGROUP Centre_Nord;
+ALTER DATABASE SSMS
+ADD FILEGROUP Nord_Est;
+ALTER DATABASE SSMS
+ADD FILEGROUP Ouest;
+ALTER DATABASE SSMS
+ADD FILEGROUP Sud_Ouest;
+ALTER DATABASE SSMS
+ADD FILEGROUP Sud_Est;
+ALTER DATABASE SSMS
+ADD FILEGROUP Sud;
+GO
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'IDF_dat',
+    FILENAME ='/var/opt/mssql/data/IDF_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Ile_De_France;
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'CN_dat',
+    FILENAME ='/var/opt/mssql/data/CN_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Centre_Nord;
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'NE_dat',
+    FILENAME ='/var/opt/mssql/data/NE_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Nord_Est;
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'O_dat',
+    FILENAME ='/var/opt/mssql/data/O_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Ouest;
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'SO_dat',
+    FILENAME ='/var/opt/mssql/data/SO_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Sud_Ouest;
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'SE_dat',
+    FILENAME ='/var/opt/mssql/data/SE_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Sud_Est;
+ALTER DATABASE SSMS
+ADD FILE
+( NAME = 'S_dat',
+    FILENAME ='/var/opt/mssql/data/S_dat.ndf',
+    SIZE = 5MB,
+    MAXSIZE=20MB,
+    FILEGROWTH=1MB)
+TO FILEGROUP Sud;
+GO
+CREATE PARTITION FUNCTION regionpartition (int)
+AS RANGE LEFT FOR VALUES (1,2,3,4,5,6);
+GO
+CREATE PARTITION SCHEME regionscheme
+AS PARTITION regionpartition
+TO (Ile_De_France, Centre_Nord, Nord_Est, Ouest, Sud_Ouest, Sud_Est, Sud);
+GO
+CREATE TABLE CLIENTS (
+    numero  INT,
+    nom     NVARCHAR(50) NOT NULL,
+    prenom  NVARCHAR(50) NOT NULL,
+    adresse NVARCHAR(100),
+    codepostal CHAR(5),
+    ville   NVARCHAR(50),
+    region int,
+	CONSTRAINT pl_clients PRIMARY KEY (numero, region)
+    ) ON regionscheme(region);
+```
+
+```
+USE SSMS
+DROP PARTITION FUNCTION regionpartition;
+```
+
 
 
 ### sources
@@ -174,3 +326,13 @@ GO
 https://learn.microsoft.com/en-us/sql/t-sql/statements/create-database-transact-sql?view=sql-server-ver16&tabs=sqlpool
 
 https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-transact-sql-file-and-filegroup-options?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-shrinkdatabase-transact-sql?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-transact-sql-file-and-filegroup-options?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-partition-function-transact-sql?view=sql-server-ver16
+
+https://www.sqlservertutorial.net/sql-server-administration/sql-server-table-partitioning/
+
+https://learn.microsoft.com/en-us/sql/t-sql/language-elements/sql-server-utilities-statements-go?view=sql-server-ver16
