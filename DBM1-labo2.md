@@ -26,69 +26,39 @@ Est-il possible de définir une table sur un fichier précis ?
 
 Dans quel sens est-il possible de partitionner une table ?
 
-- A. Verticalement
 - B. Horizontalement
-
- 
 
 Combien de fichiers, contient, au minimum un groupe de fichiers ?
 
 - A. 0
-- B. 1
-- C. 2
-
- 
 
 Est-il possible de déplacer un fichier d'un groupe de fichiers vers un autre ?
 
-- A. Oui
 - B. Oui, à l'exception des fichiers qui appartiennent au groupe PRIMARY
-- C. Non
 
- 
+Lorsque l'option AUTO_SHRINK est activée, à partir de quelle quantité d'espace libre le fichier est-il réduit de façon automatique ?
 
-Lorsque l'option AUTO_SHRINK est activée, à partir de quelle  quantité d'espace libre le fichier est-il réduit de façon automatique ?
-
-- A. 10 % d'espace libre
-- B. 20% d'espace libre
-- C. 25 % d'espace libre
-- D. 33% d'espace libre
 - E. Le pourcentage d'espace libre est à fixer lorsque l'option AUTO_SHRINK est activée
-
- 
 
 Le fichier principal de données ppal.mdf a été créé en même temps que la base avec une taille initiale de 10 Mo. Ce fichier est paramétré en croissance automatique. Des tables utilisateurs ont été définies sur le groupe de fichiers PRIMARY, tant et si bien que le fichier a atteint une taille de 20 Mo. Les tables utilisateurs sont supprimées. Le  fichier ne contient plus que 4 Mo d'information. Le paramètre  AUTO_SHRINK est activé sur la base de données. Quelle est la taille du  fichier ppal.mdf après que le processus de réduction automatique a été  exécuté ?
 
-- A. 20 Mo
-- B. 10 Mo
 - C. 4 Mo
-
- 
 
 Sur une table de base de données combien d'index non-clustered est-il possible de définir ?
 
-- A. Aucun car ce type d'index est réservé aux vues
-- B. 1 seul index de ce type peut être défini sur chaque table
-- C. 249 à condition qu'une clé primaire soit définie sur la table
-- D. 249 sur SQL Server 2005 qu'il y ait ou pas de clé primaire
 - E. 999 sur SQL Server 2008 qu'il y ait ou pas de clé primaire
 
 https://msdn.microsoft.com/en-us/library/ms143432(v=SQL.100).aspx 
 
 Pour être en mesure de définir un index sur une colonne de type  xml, la table doit-elle obligatoirement disposer d'une contrainte de clé primaire ?
 
-- A. Oui
 - B. Non un index unique est suffisant
-- C. Non le mécanisme d'indexation est indépendant de celui des contraintes d'intégrité
-
- 
 
 La compression des données est :
 
-- A. Configurable au niveau de la base
-- B. Configurable au niveau des groupes de fichiers
 - C. Configurable au niveau de chaque table
-- D. Disponible uniquement pour les sauvegardes
+
+  
 
 # Labo
 
@@ -317,9 +287,72 @@ CREATE TABLE CLIENTS (
 ```
 USE SSMS
 DROP PARTITION FUNCTION regionpartition;
+USE SSMS
+DROP PARTITION SCHEME regionscheme;
 ```
 
+### Mettre en place des index
 
+```
+USE TSQL;
+GO
+CREATE TABLE ARTICLES (
+  refart char(10) constraint pk_articles primary key,
+  designation nvarchar(100),
+  prixht money
+  );
+GO
+ALTER TABLE ARTICLES
+REBUILD PARTITION = ALL WITH (
+    DATA_COMPRESSION = ROW
+);
+```
+
+### Mettre en place des index
+
+```
+USE TSQL;
+GO
+CREATE TABLE produits (
+  id int identity(1,1) constraint pk_produits primary key,
+  libelle nvarchar(200),
+  description xml,
+  categorie varchar(10),
+  marque varchar(50)
+  );
+CREATE INDEX produitsdistinc ON produits (id);
+```
+### Indexer une colonne de type xml
+
+```
+USE TSQL
+GO
+CREATE PRIMARY XML INDEX XML_desc_prod on dbo.produits (description)
+```
+
+### Définir un index couvrant
+
+```
+USE TSQL
+GO
+CREATE NONCLUSTERED INDEX [IX_libelle_marque] ON produits (libelle, marque)
+```
+
+### Lister les index
+
+<img src="./assets/image-20240205112835898.png" alt="image-20240205112835898" style="zoom:67%;" />
+
+```
+SELECT 
+    TableName = t.Name,
+    i.*
+FROM 
+    sys.indexes i
+INNER JOIN 
+    sys.tables t ON t.object_id = i.object_id
+WHERE
+    T.Name = 'nomtable'
+```
 
 ### sources
 
@@ -336,3 +369,13 @@ https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-partition-function-t
 https://www.sqlservertutorial.net/sql-server-administration/sql-server-table-partitioning/
 
 https://learn.microsoft.com/en-us/sql/t-sql/language-elements/sql-server-utilities-statements-go?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/relational-databases/data-compression/data-compression?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver16
+
+https://www.sqlshack.com/tracing-and-tuning-queries-using-sql-server-indexes/
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/create-xml-index-transact-sql?view=sql-server-ver16
+
+https://www.mssqltips.com/sqlservertip/7521/covering-index-in-sql-server-key-non-key-columns-performance/

@@ -181,3 +181,19 @@ Verifier également que l'ICMP est ouvert dans le par-feu
 ### Ajout du device
 
 Sous l'onglet Add device, ajouter les informations requise
+
+### Ecoute NTP
+
+Sur la machine debian, il faut juste que le service soit présent
+
+sur la windows, ajouter le MK agent
+
+Autoriser le port 6556 dans le parfeu
+
+```
+netsh advfirewall firewall add rule name="Allow MK agent communications" dir=out action=allow protocol=TCP localport=6556
+```
+
+Il faut modifier le conteneur docker en conséquence pour qu'il puisse écouter le port 6556.
+
+Il faudra également ajouter un port ssh différents pour qu'ils puisse executer le tout
