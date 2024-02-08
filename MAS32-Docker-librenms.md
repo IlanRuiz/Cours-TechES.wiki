@@ -94,15 +94,20 @@ cd docker-master/examples/compose/
 sudo docker compose -f compose.yml up -d
 ```
 
-## Configuration
+### validation
 
 Par défaut l'accès au site se fait en http via l'IP de la machine hôte avec le port 8000
 
-Les paramètres sont a modifier dans les fichers `.env`
+input
+
+```
+http://10.10.10.168:8000
+```
+
+output
+<img src="./assets/image-20240207134159742.png" alt="image-20240207134159742" style="zoom:67%;" />
 
 ## Nameserver
-
-Le nom s'applique via l'url par laquelle on atteint le serveur
 
 Ajouter un enregistrement dns ou une entrée dans le fichier hosts
 
@@ -116,11 +121,27 @@ Exemple avec le fichier hosts
 	10.10.10.168	librenms.mas32.local
 ```
 
+Se connecter à l'interface web via le nom inscrit sous hosts
+
+*Note: Mon infrastructure du laboratoire utilise un routeur Mikrotik qui fait du PAT. ce qui fait que je n'ai pas besoin de spécifer le port 8000 dans l'url.*
+
 Ensuite se rendre sous Global settings > System > Server
 
-Appliquer le nom
+Appliquer le nom et l'url 
 
 ![image-20240131175648928](./assets/image-20240131175648928.png)
+
+Validation
+
+input
+
+```
+http://librenms.mas32.local
+```
+
+output
+
+<img src="./assets/image-20240207134159742.png" alt="image-20240207134159742" style="zoom:67%;" />
 
 ## Ajout clients
 
@@ -134,7 +155,7 @@ sudo apt install snmpd snmp libsnmp-dev
 sudo nano /etc/snmp/snmpd.conf
 ```
 
-Ajouter
+Ajouter les informations suivantes:
 
 ```
 agentAddress udp:127.0.0.1:161,udp:<IP-CLIENT>:161
@@ -152,15 +173,13 @@ Add-WindowsCapability -Online -Name "SNMP.Client~~~~0.0.1.0"
 Add-WindowsCapability -Online -Name "WMI-SNMP-Provider.Client~~~~0.0.1.0"
 ```
 
-verification
+Commande de verification d'installation
 
 ```
 Get-Service -Name snmp*
 ```
 
-Aller dans les services et trouver service snmp
-
-sous onglet security 
+Aller dans les services et trouver service snmp sous l'onglet security 
 
 <img src="./assets/image-20240131194933857.png" alt="image-20240131194933857" style="zoom:67%;" />
 
@@ -176,24 +195,37 @@ netsh advfirewall firewall add rule name="SNMPTRAP UDP Port 162 In" dir=in actio
 netsh advfirewall firewall add rule name=" SNMPTRAP UDP Port 162 Out" dir=out action=allow protocol=UDP localport=162
 ```
 
-Verifier également que l'ICMP est ouvert dans le par-feu
+Assurer vous que l'ICMP est autorisé
 
-### Ajout du device
+### Ajout du device ntp
 
-Sous l'onglet Add device, ajouter les informations requise
+Sur le menu principale, aller sous services > Add service
+
+Ajouter les informations suivantes
+
+<img src="./assets/image-20240207135014408.png" alt="image-20240207135014408" style="zoom:67%;" />
+
+Adapter la configuration en conséquence
 
 ### Ecoute NTP
 
-Sur la machine debian, il faut juste que le service soit présent
+### Debian
 
-sur la windows, ajouter le MK agent
+Aucune configuration supplémentaire n'est requise. Il faut simplement que le service ntp soit installé et actif sur la machine ciblé.
 
-Autoriser le port 6556 dans le parfeu
+### Windows
+
+Pour pouvoir remonter les informations au serveur librenms, un agent est requis sur les machines windows.
+
+MK agent:
+
+Une fois installé, autoriser le port 6556 dans le parfeu
 
 ```
 netsh advfirewall firewall add rule name="Allow MK agent communications" dir=out action=allow protocol=TCP localport=6556
 ```
 
+### Confiugration conteneur
+
 Il faut modifier le conteneur docker en conséquence pour qu'il puisse écouter le port 6556.
 
-Il faudra également ajouter un port ssh différents pour qu'ils puisse executer le tout

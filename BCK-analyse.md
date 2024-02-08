@@ -16,19 +16,21 @@ L'entreprise Kontoso requiert la mise en place d'une solution de backup pour leu
   - Répertoires personnelles
     - Taille: 5Go par secteur
 
-Cela représente un total de **740Go** de données. Les calcules se trouvent dans le fichier excel en annexe.
+Cela représente un total de **740Go** de données. 
 
 ## Analyse 
 
 ### Eléments à sauvegarder
 
-Les 3 serveurs (AD, Web et Fichier) de l'infrastructure sont indispensable à leurs activités. Les données des utilisateurs et secteurs sont également clefs. Il est également possible de sauvegarder les 30 postes windows, ce qui permeterai de faire une restauration rapide en cas de pannes mais je considère que ce n'est pas nécessaire contenu des risques. La première raison est que les utilisateurs stockeront leurs données sur le serveur de fichier. La seconde, une machine de ce type est remplacable facilement en cas de panne et il est très peu problable d'avoir de nombreuse pannes liés au system de l'ordinateurs en simultanés. Cela permet de libérer **150Go** de données sur le serveur de backup. 
+Les 3 serveurs (AD, Web et Fichier) de l'infrastructure sont indispensable à leurs activités. Les données des utilisateurs et secteurs sont également clefs. Il est également possible de sauvegarder les 30 postes windows, ce qui permeterai de faire une restauration rapide en cas de pannes mais je considère que ce n'est pas nécessaire contenu des risques. La première raison est que les utilisateurs stockeront leurs données sur le serveur de fichier. La seconde, une machine de ce type est remplacable facilement en cas de panne et il est très peu problable d'avoir de nombreuse pannes liés au system de l'ordinateurs en simultanés. Cela permet de libérer **150Go** de données sur le serveur de backup.
+
+Pour les besoin du CDC, les 30 postes seront sauvegardés.
 
 ### Méthodes
 
-Une sauvegarde est recommandé et sera même requise pour l'implémentations des autres type de sauvegarde. Une sauvegarde complète de chaque serveur sera effectué. Le service de fichiers offert par le serveur de fichier quant à lui fera l'objet de sauvegarde différentiel, ces données étant sujet à des modifications constantes et de tailles variables.
+Une sauvegarde est recommandée et sera même requise pour l'implémentations des autres type de sauvegarde. Initalement, une sauvegarde complète de tous les éléments sera éffectué suivit d'une nouvelle chaque fin de semaine. Le service de fichiers offert par le serveur de fichier quant à lui fera l'objet de sauvegarde différentiel, ces données étant sujet à des modifications constantes et de tailles variables.
 
-Une sauvegarde incrémentiel est elle aussi possible mais je considère les risques de pertes trop importants. Une différentiels pendra plus de temps, cependent elle garantira l'intégrité des données en tout temps. Celles-ci permettront égalements au utilisateurs de retrouvés les données à un moment T en cas d'erreur / pertes.
+Une sauvegarde incrémentiel est elle aussi possible mais je considère les risques de pertes trop importants. Une différentiels pendra plus de temps, cependent elle garantira l'intégrité des données en tout temps. Ces sauvegardes s'éffectueront sur les lecteurs en commun des différents départements et les dossier personnel de chaque utilisateur. Celles-ci permettront égalements au utilisateurs de retrouvés les données à un moment T en cas d'erreur / pertes.
 
 ### Interval
 
@@ -64,11 +66,45 @@ Un serveur ne sera dès lors par requis pour l'utilisation du service de sauvega
 
 ### Temps de conservation des sauvegardes
 
-Il est requis de préter attention au temps de conservation des données. Plus ce temps est long, plus grande sera la quantité de données. Pour des raison légal, il peut etre plus au moin long. Par exemple, les données de facturations doivent être conservées 10 ans selon le code de commerce. Pour le reste des donées, la décision nous revient. Il faut donc adapter notre infrastructure en conséquence.
+Il est requis de préter attention au temps de conservation des données. Plus ce temps est long, plus grande sera la quantité de données. Je choisi une retention de donnée d'une durée de 31 jours. Cela permet de faire des restaurations sur une durée d'un mois, ce qui peux s'avéré utiles. Au dela, cela demande trop de ressources memoire.
 
-#### Sources
+### Taille des sauvegardes
 
-https://www.cnil.fr/fr/passer-laction/les-durees-de-conservation-des-donnees
+### Règle de calcule
+
+Pour déterminer la taille requis pour stocker nos sauvegardes, l'on va utiliser les formules suivantes:
+
+#### Complète
+
+$$
+D*R
+$$
+
+D = Espace de donnée en GO
+
+R = Temps de conservation des sauvegarde en SEMAINE
+
+#### Différentiel
+
+![image-20240208094858432](./assets/image-20240208094858432.png)
+
+D = Espace de donnée en GO
+
+L = Taux de modification en %
+
+I = Incrémentation de la somme 
+
+n = nombre de jours
+
+#### Résultats
+
+La taille final sera par conséquent la somme de chaque élément à sauvegarder.
+
+#### Calcules
+
+Pour se simplifier la tâche. Les différents calcules se trouvent en annex sous le fichier excel "calcule-taille-sauvegarde"
+
+La taille requise sera exprimé en TO.
 
 ### Choix du service de sauvegarde
 
@@ -76,8 +112,36 @@ Le service de sauvegarde doit permetre la prise en charges de systèmes Linux et
 
 ## Solution de sauvegarde choisi
 
-https://www.websiteplanet.com/fr/cloud-storage/acronis/#features
+J'ai choisi Swiss backup proposé par Infomaniak comme solution de backup: https://www.infomaniak.com/fr/swiss-backup
 
-https://www.pcmag.com/reviews/acronis-backup
+Cette solution nous permet grâce au logiciel Acronis de sauvegarder l'intégralité de notre parc informatique pour couvrir nos besoins: 
 
-https://www.infomaniak.com/fr/swiss-backup
+- La prise en charge des différents environnements windows et linux
+- La possibilité d'effectuer des sauvegardes complètes et différentiel
+- Permet de faire des sauvegarde en local ou depuis le cloud
+  - Etant proposé par Infomaniak, les données sont stockées en Suisse
+  - Nous donne la possibilité d'implémenter la règle 3-2-1 facilement
+- Configurer nos différents sauvegarde avec les paramètres shouaiter
+
+Acronis propose également une sécurité accrue contre les attaques de type randsomware.
+
+Le principal défaut de cette solution est son prix relativement élevé par rapport à ses concurents sur le marché.
+
+### Coût Final
+
+Prix de la solution pour 5to cloud, 100cli et 3srv: 
+
+344.62.-/mois
+
+4 135,44.-/année
+
+Prix disque dure pour sauvegarde local: 
+
+https://www.digitec.ch/fr/s1/product/seagate-barracuda-5-to-25-smr-disque-dur-5961136
+
+1 disque de 5to: 124.-
+
+
+
+
+

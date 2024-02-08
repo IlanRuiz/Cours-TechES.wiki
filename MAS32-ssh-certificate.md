@@ -1,21 +1,28 @@
-Sur la machine cliente
+depuis la machine librenms avec l'user librenms
 ```
-sudo ssh-keygen -b 4096
+ssh-keygen -b 4096
 ```
-ne pas appliquer de passphrase
-
-Envoyer la clef sur le serveur
-
 ```
-ssh-copy-id deb@192.168.32.10 
+ssh-copy-id root@10.10.10.134
 ```
 
-Sur la machine serveur
-
-Modifier le fichier de configuration de ssh
+Crée le script bash pour redémarrer le service
 
 ```
-PasswordAuthentication no
+#! /usr/bin/bash
+ssh root@10.10.10.134 systemctl restart ntp
 ```
+
+appliquer les droits d'exec
+
+```
+chmod u+x restart-ntp.sh
+```
+
+crée dans html la page restart-ntp.php
+
+ajouter le code
+
+appliquer l'api
 
 https://www.digitalocean.com/community/tutorials/how-to-set-up-ssh-keys-on-debian-11

@@ -206,6 +206,8 @@ ed5b1b22a96b   ubuntu/squid   "entrypoint.sh -f /e…"   11 minutes ago   Up 11 
 
 https://cloudinfrastructureservices.co.uk/how-to-setup-squid-proxy-docker-container-image/
 
+https://wiki.squid-cache.org/ConfigExamples/Reverse/BasicAccelerator
+
 # Wordpress
 
 ```
@@ -258,42 +260,39 @@ https://blog.programster.org/deploy-moodle-with-docker
 # OpenLDAP
 
 ```
-version: "3"
-
+version: '2'
 services:
   openldap:
     image: osixia/openldap:1.5.0
     container_name: openldap
+    environment:
+      LDAP_LOG_LEVEL: "256"
+      LDAP_ORGANISATION: "IRS corp"
+      LDAP_DOMAIN: "irs.loc"
+      LDAP_ADMIN_PASSWORD: "admin"
+      LDAP_CONFIG_PASSWORD: "config"
+      LDAP_READONLY_USER: "false"
+      LDAP_REMOVE_CONFIG_AFTER_SETUP: "true"
+    tty: true
+    stdin_open: true
     volumes:
-      - ./storage/ldap_db:/var/lib/ldap
-      - ./storage/ldap_config:/etc/ldap/slapd.d
-    environment:
-      - LDAP_ORGANISATION=irs
-      - LDAP_DOMAIN=irs.local
-      - LDAP_ADMIN_PASSWORD=admin
-      - LDAP_CONFIG_PASSWORD=Pa$$w0rd
-      - LDAP_RFC2307BIS_SCHEMA=true
-      - LDAP_REMOVE_CONFIG_AFTER_SETUP=true
-      - LDAP_TLS_VERIFY_CLIENT=never
+      - /var/lib/ldap
+      - /etc/ldap/slapd.d
+      - /container/service/slapd/assets/certs/
+    ports:
+      - "389:389"
+      - "636:636"
 
-  openldap-ui:
-    image: wheelybird/ldap-user-manager:v1.5
-    container_name: openldap-ui
+  phpldapadmin:
+    image: osixia/phpldapadmin:latest
+    container_name: phpldapadmin
     environment:
-      - LDAP_URI=ldap://openldap
-      - LDAP_BASE_DN=dc=example,dc=org
-      - LDAP_REQUIRE_STARTTLS=FALSE
-      - LDAP_ADMINS_GROUP=admins
-      - LDAP_ADMIN_BIND_DN=cn=admin,dc=example,dc=org
-      - LDAP_ADMIN_BIND_PWD=admin
-      - LDAP_IGNORE_CERT_ERRORS=true
-      - NO_HTTPS=TRUE
-      - PASSWORD_HASH=SSHA
-      - SERVER_HOSTNAME=localhost:18080
+      PHPLDAPADMIN_LDAP_HOSTS: "openldap"
+      PHPLDAPADMIN_HTTPS: "false"
+    ports:
+      - "8081:80"
     depends_on:
       - openldap
-    ports:
-      - 18080:80
 ```
 
 https://medium.com/rahasak/deploy-ldap-directory-service-with-openldap-docker-8d9f438f1216
