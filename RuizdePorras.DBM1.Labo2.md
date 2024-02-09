@@ -6,11 +6,11 @@ Combien de fichiers sont nécessaires pour la création de la base de données ?
 
 Quel est le rôle de la base Model ?
 
-​     C'est un model qui sera utilisé lors de l'utilisation de l'instruction CREATE DATABASE.
+​     C'est un model/template qui sera utilisé lors de l'utilisation de l'instruction CREATE DATABASE.
 
 Si des modifications sont apportées à la base Model, qui va en bénéficier ?
 
-- C. Les bases qui sont créées par la suite
+- C. Les bases qui sont créées par la suite qui vont utiliser ce model
 
 Quels sont les groupes de fichiers créés par défaut sur une base de données ?
 
@@ -58,14 +58,15 @@ La compression des données est :
 
 - C. Configurable au niveau de chaque table
 
+  
 
-# Labo
+## Labo
 
-## Créer une base de données
+### Créer une base de données
 
-```
-CREATE DATABASE SSMS;
-```
+![image-20240208153334655](./assets/image-20240208153334655.png)
+
+<img src="./assets/image-20240208153406864.png" alt="image-20240208153406864" style="zoom:67%;" />
 
 ```
 USE master;
@@ -87,9 +88,7 @@ LOG ON
 
 ### Définir un groupe de fichiers
 
-Sous proprietés
-
-![image-20240129115103084](./assets/image-20240129115103084.png)
+![image-20240208153624434](./assets/image-20240208153624434.png)
 
 ```
 USE master
@@ -282,7 +281,7 @@ CREATE TABLE CLIENTS (
 	CONSTRAINT pl_clients PRIMARY KEY (numero, region)
     ) ON regionscheme(region);
 ```
-
+Pour supprimer la partition et le schema en cas d'erreur:
 ```
 USE SSMS
 DROP PARTITION FUNCTION regionpartition;
@@ -337,7 +336,7 @@ GO
 CREATE NONCLUSTERED INDEX [IX_libelle_marque] ON produits (libelle, marque)
 ```
 
-### Lister les index
+#### Lister les index
 
 <img src="./assets/image-20240205112835898.png" alt="image-20240205112835898" style="zoom:67%;" />
 
