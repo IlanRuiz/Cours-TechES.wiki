@@ -16,7 +16,7 @@ Un facteur de double authentifications sera également déployé afin d'offrire 
 
 Le laboratoire s'effectuera sous un environnement virtuel à l'aide de vmware workstation 17 pro.
 
-## Déroullement
+## Déroulement
 
 Les clients linux et windows pourront s'authentifier avec leurs compte sur le serveur proxy qui fait également office de CAS. Lorsque la demande sera validé, ils seront redirigé au moyen du revers proxy vers le serveur requis.
 
@@ -33,7 +33,7 @@ Seul le serveur proxy aura une connexions au deux.
 
 <img src="./assets/CAS-schema-infra.png" alt="CAS-schema-infra" style="zoom:50%;" />
 
-# Plannification
+# Planification
 
 | Semaines      | Dates cours | Détails                                                      |
 | ------------- | ----------- | ------------------------------------------------------------ |
