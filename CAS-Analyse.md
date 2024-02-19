@@ -31,7 +31,7 @@ Seul le serveur proxy aura une connexions au deux.
 
 ## Schéma d'infrastructure
 
-<img src="./assets/CAS-schema-infra.png" alt="CAS-schema-infra" style="zoom:50%;" />
+<img src="./assets/CAS-infra.png" alt="CAS-infra" style="zoom:67%;" />
 
 # Planification
 

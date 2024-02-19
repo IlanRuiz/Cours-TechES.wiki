@@ -320,6 +320,8 @@ CREATE TABLE produits (
   );
 CREATE INDEX produitsdistinc ON produits (id);
 ```
+Correction: remplacer Id par marque and la creation de l'index
+
 ### Indexer une colonne de type xml
 
 ```

@@ -1,38 +1,51 @@
-Installation de docker sur srv
+## Création du conteneur
 
-lancement conteneur
+La commande suivante permet de lancer un simple conteneur mariadb qui sera accessible via le port 3306.
 
 ```
 docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass -p 3306:3306 -d mariadb:latest
 ```
 
-sur le client, installer mariadb-client
-
-connexion à la db depuis le client
+Une connexion au shell mysql avec l'utilisateur root nous permet de valider cette première étape
 
 ```
 mysql -h 10.10.10.179 -P 3306 --protocol=TCP -u root -p
 ```
 
-Exporter la db de librenms 
+## Migration base de données librenms
+
+### Exportation de la base de données
+
+Exporter les données de la base initiale
 
 ```
 sudo mysqldump -u librenms -p librenms > librenms-export.sql
 ```
 
-créer une nouvelle db du même nom sur le conteneur
+Sur le conteneur mariadb, créer un nouvelle base de données nommée librenms
 
-importer la db sur le conteneur
+***ATTENTION, les noms doivent être identique***
+
+Importer les données dans la nouvelle base
 
 ```
 mysql -h 10.10.10.179 -u root -p librenms < librenms-export.sql
 ```
 
-Indiquer à librenms d'utiliser la nouvelle db
+### Configurations de librenms
 
-se coo avec user libre nms
+Se connecter avec l'utilisateur librenms sur le serveur
 
-modifier fichier .env à la racine opt/librenms
+Editer le fichier .env en appliquant les changements adaptés
+
+```
+...
+DB_HOST=10.10.10.179
+DB_DATABASE=librenms
+DB_USERNAME=root
+DB_PASSWORD=mypass
+...
+```
 
 https://runebook.dev/fr/docs/mariadb/installing-and-using-mariadb-via-docker/index
 
