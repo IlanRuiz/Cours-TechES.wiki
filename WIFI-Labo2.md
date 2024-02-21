@@ -86,4 +86,4 @@ Attention, le SID doit être identique à celui de l'AP
 
 ## Conclusion
 
-Maintenant, un pc s'étant connecter via ethernet sera capable de se connecter au wifi sans demander de mot de passe. Les autres appareils n'ayant pas de certificats seront dans l'incapacité de s'y connecter
+Maintenant, un pc s'étant connecter via Ethernet sera capable de se connecter au wifi sans demander de mot de passe. Les autres appareils n'ayant pas de certificats seront dans l'incapacité de s'y connecter
