@@ -102,7 +102,7 @@ Les différents calcule se trouvent en annexe sous le fichier Excel "calcule-tai
 
 ### Choix du service de sauvegarde
 
-Le service de sauvegarde doit permettre la prise en charges de systèmes Linux et Windows. Il sera également requis de sa part d'être capable d'effectuer des sauvegardes complètes et différentielles. Il faudra adapter le serveur de sauvegarde selon les prérequis demandés ainsi que de toutes les autres limitations et contraites aux quelles il faudra preter attention. Il peut également y avoir une grande influence au niveau du budget étant donnée que le prix peut beaucoup varié. Concernant les solutions qui sont hébergées dans le cloud ce qui nous assure une haute disponibilité mais clea peut poser problème au niveau légale encore une fois.
+Le service de sauvegarde doit permettre la prise en charges de systèmes Linux et Windows. Il sera également requis de sa part d'être capable d'effectuer des sauvegardes complètes et différentielles. Il faudra adapter le serveur de sauvegarde selon les prérequis demandés ainsi que de toutes les autres limitations et contraintes aux quelles il faudra preter attention. Il peut également y avoir une grande influence au niveau du budget étant donnée que le prix peut beaucoup varié. Concernant les solutions qui sont hébergées dans le cloud ce qui nous assure une haute disponibilité mais cela peut poser problème au niveau légale encore une fois.
 
 ## Solution de sauvegarde choisi
 

@@ -30,31 +30,29 @@ ALTER LOGIN Pierre WITH DEFAULT_DATABASE = TSQL
 Création des utilisateurs via powershell
 
 ```
-New-ADUser Leon -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true                                                  New-ADUser Rene -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true
-New-ADUser Geraldine -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true
+New-ADUser leon -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true                                                  New-ADUser rene -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true
+New-ADUser geraldine -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true
 ```
+
+mdp leon Tgbzhn123456
 
 Application du SPN
 
 ```
-setspn -A MSSQLSvc/dbm1-lin-sqlsrv:1433 Leon
-
-#OUTPUT
-Checking domain DC=dbm,DC=irs
-
-Registering ServicePrincipalNames for CN=Leon,CN=Users,DC=dbm,DC=irs
-        MSSQLSvc/dbm1-lin-sqlsrv:1433
-Updated object
+setspn -A MSSQLSvc/dbm1-lin-sqlsrv:1433 DBM\leon
+setspn -A MSSQLSvc/dbm1-lin-sqlsrv.dbm.irs:1433 DBM\leon
 ```
 
 note: ne trouve pas le netbios du srv linux, donc passe la deuxième commande
 
 Sur le srv linux
 
-```
-sudo kinit Leon@DBM.IRS
+installer kinit avec sudo apt install krb5-user
 
-sudo kvno Leon@DBM.IRS
+```
+sudo kinit leon@DBM.IRS
+
+sudo kvno leon@DBM.IRS
 #OUTPUT
 Leon@DBM.IRS: kvno = 2
 
@@ -66,7 +64,9 @@ MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS: kvno = 2
 sur le srv de domain
 
 ```
-ktpass /princ MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS /ptype KRB5_NT_PRINCIPAL /crypto aes256-sha1 /mapuser DBM\Leon /out mssql.keytab -setpass -setupn /kvno 2 /pass Tgbzhn123456
+ktpass /princ MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS /ptype KRB5_NT_PRINCIPAL /crypto aes256-sha1 /mapuser DBM\leon /out mssql.keytab -setpass -setupn /kvno 2 /pass Tgbzhn123456
+
+ktpass /princ MSSQLSvc/dbm1-lin-sqlsrv.dbm.irs:1433@DBM.IRS /ptype KRB5_NT_PRINCIPAL /crypto aes256-sha1 /mapuser DBM\leon /out mssql.keytab -setpass -setupn /kvno 2 /pass Tgbzhn123456
 
 #OUTPUT
 Targeting domain controller: dbm1-win-dc.dbm.irs
@@ -98,7 +98,7 @@ sudo chmod 400 /var/opt/mssql/secrets/mssql.keytab
 Application des permissions
 
 ```
-sudo /opt/mssql/bin/mssql-conf set network.privilegedadaccount Leon
+sudo /opt/mssql/bin/mssql-conf set network.privilegedadaccount leon
 ```
 
 utilistion du keytab
@@ -110,3 +110,7 @@ sudo /opt/mssql/bin/mssql-conf set network.kerberoskeytabfile /var/opt/mssql/sec
 voir ca pour corriger erreur https://learn.microsoft.com/en-us/answers/questions/1283121/how-to-fix-login-failed-the-login-is-from-an-untru
 
 https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-active-directory-authentication?view=sql-server-ver16
+
+Essayer avec cette doc
+
+https://www.nocentino.com/posts/2021-12-1-sql-server-linux-active-directory/

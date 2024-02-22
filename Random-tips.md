@@ -36,3 +36,7 @@ Ajouter dans /etc/fstab
 scp <fichier> <user>@<IP>:<Destination>
 ```
 
+```
+scp -P <port> <fichier> <user>@<IP>:<Destination>
+```
+
