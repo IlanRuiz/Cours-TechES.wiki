@@ -40,3 +40,8 @@ scp <fichier> <user>@<IP>:<Destination>
 scp -P <port> <fichier> <user>@<IP>:<Destination>
 ```
 
+## Clear l'history	
+
+```
+history -c
+```

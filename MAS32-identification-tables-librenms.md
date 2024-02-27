@@ -2,7 +2,7 @@
 
 Se connecter à l'instance local de mariadb
 
-sudo mysql
+`sudo mysql`
 
 Afficher les tables présentes
 
@@ -202,6 +202,7 @@ output
 
 Lister les alertes présentes
 
+```
 MariaDB [librenms]> show columns from alert_rules;
 +------------+---------------------------------+------+-----+---------+----------------+
 | Field      | Type                            | Null | Key | Default | Extra          |
@@ -229,5 +230,5 @@ MariaDB [librenms]> select name from alert_rules;
 | Win Processor usage over 20% - Copy |
 +-------------------------------------+
 4 rows in set (0.001 sec)
+```
 
-MariaDB [librenms]>

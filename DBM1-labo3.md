@@ -54,7 +54,7 @@ sudo kinit leon@DBM.IRS
 
 sudo kvno leon@DBM.IRS
 #OUTPUT
-Leon@DBM.IRS: kvno = 2
+leon@DBM.IRS: kvno = 2
 
 sudo kvno MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS
 #OUTPUT
@@ -114,3 +114,99 @@ https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-active-directory-au
 Essayer avec cette doc
 
 https://www.nocentino.com/posts/2021-12-1-sql-server-linux-active-directory/
+
+Installation des tools
+
+```
+curl https://packages.microsoft.com/config/ubuntu/20.04/prod.list | sudo tee /etc/apt/sources.list.d/msprod.list
+sudo apt-get update 
+sudo apt-get -y install mssql-tools unixodbc-dev
+
+echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bash_profile
+echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+test
+
+```
+sqlcmd  -S localhost -U sa
+```
+
+output
+
+```
+ubu@dbm1-lin-sqlsrv:~$ sqlcmd  -S localhost -U sa
+Password:
+1> select @@version
+2> go
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Microsoft SQL Server 2022 (RTM-CU11) (KB5032679) - 16.0.4105.2 (X64)
+        Nov 14 2023 18:33:19
+        Copyright (C) 2022 Microsoft Corporation
+        Developer Edition (64-bit) on Linux (Ubuntu 22.04.3 LTS) <X64>
+
+
+(1 rows affected)
+```
+
+test de kerberos
+
+Install des tools
+
+```
+sudo apt-get install -y realmd krb5-user software-properties-common python3-software-properties packagekit adcli libpam-sss libnss-sss sssd sssd-tools adutil
+```
+
+creation du ticket kerberos
+
+```
+#utilisateur ad john doe
+kinit john.doe@DBM.IRS
+```
+
+validation
+
+```
+ubu@dbm1-lin-sqlsrv:~$ klist
+Ticket cache: FILE:/tmp/krb5cc_1000
+Default principal: john.doe@DBM.IRS
+
+Valid starting       Expires              Service principal
+02/26/2024 10:06:04  02/26/2024 20:06:04  krbtgt/DBM.IRS@DBM.IRS
+        renew until 02/27/2024 10:06:01
+```
+
+test avec le ssh
+
+```
+#Dns cofiguré sur ad
+ssh -l john.doe@dbm.irs dbm1-lin-sqlsrv.dbm.irs
+```
+
+OK
+
+sql server service account 
+
+avoir un ticket kerberos 
+
+purger l'ancien avec kdestroy
+
+```
+ubu@dbm1-lin-sqlsrv:~$ kinit administrator@DBM.IRS
+Password for administrator@DBM.IRS:
+ubu@dbm1-lin-sqlsrv:~$ klist
+Ticket cache: FILE:/tmp/krb5cc_1000
+Default principal: administrator@DBM.IRS
+
+Valid starting       Expires              Service principal
+02/26/2024 10:14:12  02/26/2024 20:14:12  krbtgt/DBM.IRS@DBM.IRS
+        renew until 02/27/2024 10:14:07
+```
+

@@ -226,3 +226,116 @@ volumes:
     mariadb-data:
 ```
 
+## LDAP
+
+Mise en place d'un conteneur openldap ainsi qu'un gestionnaire ldap
+
+```
+version: "3"
+services:
+  openldap:
+    image: osixia/openldap:latest
+    restart: always
+    ports:
+      - 389:389
+      - 636:636
+    environment:
+      LDAP_ORGANISATION: iris
+      LDAP_DOMAIN: iris.local
+      LDAP_ADMIN_PASSWORD: mypass
+  phpldapadmin:
+    image: osixia/phpldapadmin:latest
+    container_name: phpldapadmin
+    environment:
+      PHPLDAPADMIN_LDAP_HOSTS: "openldap"
+      PHPLDAPADMIN_HTTPS: "false"
+    ports:
+      - "8080:80"
+    depends_on:
+      - openldap
+```
+
+Le login admin: `cn=admin,dc=iris,dc=local` et son mot de passe: `mypass`
+
+## squid reverse proxy
+
+Je vais utiliser le serveur wordpress come site pour tester mon reverse proxy
+
+Le compose se présente ainsi
+
+```
+version: "3"
+services:
+  db:
+    image: mysql:latest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: wordpress
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+  wordpress:
+    depends_on:
+      - db
+    image: wordpress:latest
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+  proxy:
+    image: ubuntu/squid
+    ports:
+      - "8080:3128"
+    volumes:
+      - ./squid.conf:/etc/squid/squid.conf
+    restart: always
+```
+
+Le fichier de config de squid est le suivant
+
+```
+#Default acl confiugration
+acl SSL_ports port 443
+acl Safe_ports port 80       # http
+acl Safe_ports port 21       # ftp
+acl Safe_ports port 443       # https
+acl Safe_ports port 70       # gopher
+acl Safe_ports port 210       # wais
+acl Safe_ports port 1025-65535    # unregistered ports
+acl Safe_ports port 280       # http-mgmt
+acl Safe_ports port 488       # gss-http
+acl Safe_ports port 591       # filemaker
+acl Safe_ports port 777       # multiling http
+acl CONNECT method CONNECT
+
+#Revers confiugration
+http_access allow all
+http_port 3128
+#wordpress etant le nom du conteneur
+http_port 80 accel defaultsite=wordpress
+cache_peer wordpress parent 80 0 no-query originserver
+
+#Default forward confiugration
+http_access deny !Safe_ports
+http_access deny CONNECT !SSL_ports
+http_access allow localhost manager
+http_access deny manager
+http_access allow localhost
+http_access deny all
+http_port 3128
+coredump_dir /var/spool/squid
+refresh_pattern ^ftp:       1440    20% 10080
+refresh_pattern ^gopher:    1440 0% 1440
+refresh_pattern -i (/cgi-bin/|\?) 0    0% 0
+refresh_pattern (Release|Packages(.gz)*)$      0       20%     2880
+refresh_pattern .       0    20% 4320
+```
+
+Penser à activer le proxy dans la configuration de la machine (Edge, firefox, chrome, etc...)
+
+aide:
+
+https://www.architect.io/blog/2023-03-23/manage-networking-with-docker-compose/
+
+https://www.server-world.info/en/note?os=Ubuntu_20.04&p=squid&f=4
