@@ -3,7 +3,7 @@
 La commande suivante permet de lancer un simple conteneur mariadb qui sera accessible via le port 3306.
 
 ```
-docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass -p 3306:3306 -d mariadb:latest
+docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass -e TZ=Europe/Zurich -p 3306:3306 -d mariadb:latest
 ```
 
 Une connexion au shell mysql avec l'utilisateur root nous permet de valider cette première étape
