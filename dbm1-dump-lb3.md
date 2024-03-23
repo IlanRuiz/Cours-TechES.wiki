@@ -12,8 +12,10 @@ Ilan
 
 ![image-20240323150323617](./assets/image-20240323150323617.png)
 
-```USE TSQL;
+```
+USE TSQL;
 GO
 EXEC sp_addrolemember @rolename='db_datareader', @membername='DBM\leon'
 EXEC sp_addrolemember @rolename='db_datawriter', @membername='guest'
-EXEC sp_addrolemember @rolename='db_datawriter', @membername='roleTSQL'```
+EXEC sp_addrolemember @rolename='db_datawriter', @membername='roleTSQL'
+```
