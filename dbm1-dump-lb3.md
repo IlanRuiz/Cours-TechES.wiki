@@ -1,16 +1,30 @@
-# DBM Labo 3 point 8
+## dbm labo3 point 4
 
-Ilan
+### 1
 
-![image-20240323145759324](./assets/image-20240323145759324.png)
+![image-20240323153856559](./../../../Downloads/image-20240323153856559.png)
 
-![image-20240323145828440](./assets/image-20240323145828440.png)
+### 2
 
-![image-20240323145919952](./assets/image-20240323145919952.png)
+```
+use tsql; 
+go 
+create user leon from login [DBM\leon];
+```
 
-![image-20240323150312343](./assets/image-20240323150312343.png)
+## dbm labo3 point 8
 
-![image-20240323150323617](./assets/image-20240323150323617.png)
+### 1
+
+![image-20240323154046368](./assets/image-20240323154046368.png)
+
+![image-20240323154116522](./assets/image-20240323154116522.png)
+
+![image-20240323154300096](./assets/image-20240323154300096.png)
+
+![image-20240323154337923](./assets/image-20240323154337923.png)
+
+### 2
 
 ```
 USE TSQL;
@@ -19,3 +33,4 @@ EXEC sp_addrolemember @rolename='db_datareader', @membername='DBM\leon'
 EXEC sp_addrolemember @rolename='db_datawriter', @membername='guest'
 EXEC sp_addrolemember @rolename='db_datawriter', @membername='roleTSQL'
 ```
+
