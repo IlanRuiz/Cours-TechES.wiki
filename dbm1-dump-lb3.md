@@ -61,7 +61,7 @@ create login  [DBM\leon] from windows with default_database=TSQL;
 
 ### 1
 
-![image-20240323153856559](./../../../Downloads/image-20240323153856559.png)
+![image-20240323153856559](https://github.com/IlanRuiz/Cours-TechES/assets/42832268/6008a351-48c3-4684-b770-0714a7b5d9ff)
 
 ### 2
 
