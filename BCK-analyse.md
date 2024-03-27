@@ -26,9 +26,9 @@ Cela permet de libérer **150Go** de données sur le serveur de backup.
 
 ### Méthodes
 
-est nécessaire pour établir les autres types de sauvegarde.  Initialement, une sauvegarde complète de l'ensemble des éléments sera  réalisée, suivie d'une sauvegarde hebdomadaire régulière. 
+Une sauvegarde complète est nécessaire pour établir les autres types de sauvegarde.  Initialement, une sauvegarde complète de l'ensemble des éléments sera réalisée, suivie d'une sauvegarde hebdomadaire régulière. 
 
-Le service de fichiers quant à lui fera l'objet de sauvegardes différentielles. Étant donné que ces données sont sujettes à des modifications fréquentes et de tailles variables, cette méthode permettra une restauration plus  précise des données dans le temps.
+Le service de fichiers quant à lui fera l'objet de sauvegardes différentielles. Ces données étant sujettes à des modifications fréquentes et de tailles variables, cette méthode permettra une restauration plus  précise des données dans le temps.
 
 Une sauvegarde incrémentiel est également une possibilité, mais je considère les risques de pertes trop importants. En revanche, une sauvegarde différentielle, bien que prenant plus de temps, garantira l'intégrité des données en tout temps. Toutes ces sauvegardes seront réalisées sur les lecteurs partagés des  différents départements ainsi que sur les dossiers personnels de chaque  utilisateur.
 
@@ -38,7 +38,7 @@ Le plan de sauvegarde hebdomadaire se présente ainsi:
 
 ![image-20240201100045217](./assets/image-20240201100045217.png)
 
-Des sauvegardes complètes seront effectuées chaque dimanche soir. Ce choix est motivé par plusieurs raisons : le trafic réseau est généralement au plus bas à ce moment-là, les modifications des données sont limitées voire inexistantes, et cela limite les perturbations potentielles causées par un éventuel déni de service de sauvegarde.
+Des sauvegardes complètes seront effectuées chaque dimanche soir. Ce choix est motivé par plusieurs raisons : le trafic réseau est généralement au plus bas à ce moment-là, les modifications des données sont limitées voire inexistantes, et cela limite les perturbations potentielles causées par un éventuel déni de service causé par la sauvegarde.
 
 Concernant les sauvegardes différentielles sur le serveur de fichiers en semaine, elles seront programmées pendant les périodes d'activité réduite des utilisateurs. Idéalement, une sauvegarde en milieu de journée et une autre en fin de journée seraient prévues. Cependant, cela pourrait nécessiter des ressources supplémentaires. La priorité sera donnée à la sauvegarde en fin de journée pour assurer sa réalisation.
 
@@ -84,7 +84,7 @@ R = Temps de conservation des sauvegarde en SEMAINE
 
 #### Formule sauvegarde différentiel
 
-![image-20240208094858432](./assets/image-20240208094858432.png)
+![](./assets/image-20240208094858432.png)
 
 D = Espace de donnée en GO
 
@@ -108,7 +108,7 @@ En ce qui concerne les solutions hébergées dans le cloud, elles offrent  une h
 
 ## Solution de sauvegarde choisi
 
-Prenant en compte tous ces facteurs, j'ai opté pour Acronis comme solution de sauvegarde. Acronis est l'un  des leaders du marché, offrant non seulement des services de sauvegarde, mais également des solutions de sécurité pour les systèmes.
+Prenant en compte tous ces facteurs, j'ai opté pour **Acronis** comme solution de sauvegarde. Acronis est l'un des leaders du marché, offrant non seulement des services de sauvegarde, mais également des solutions de sécurité avancées pour les systèmes.
 
 Leur solution nous permet de :
 
@@ -117,9 +117,9 @@ Leur solution nous permet de :
 - Installer le serveur sur site ou gérer tout depuis la console cloud.
 - Offrir une grande flexibilité en termes de configuration de sauvegarde
 
-Cependant, compte tenu de ses fonctionnalités étendues et de sa  réputation sur le marché, je considère qu'il s'agit d'un investissement valable.
+Compte tenu de ses fonctionnalités étendues et de sa  réputation sur le marché, je considère qu'il s'agit d'un investissement valable.
 
-Pour conclure, je recommande la mise en place de la solution on-permise.
+Pour conclure, je recommande la mise en place de la solution on-permise pour faire les sauvegarde en local et si l'infrastructure réseau le permet, de pousser une copie de ces sauvegarde sur l'espace cloud fourni par Acronis.
 
 ### Coût Final
 

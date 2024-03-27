@@ -1,60 +1,60 @@
 ## Questionnaire
 
-Combien de fichiers sont nécessaires pour la création de la base de données ?
+1.*Combien de fichiers sont nécessaires pour la création de la base de données ?*
 
 - B. 2 fichiers
 
-Quel est le rôle de la base Model ?
+2.*Quel est le rôle de la base Model ?*
 
-​     C'est un model/template qui sera utilisé lors de l'utilisation de l'instruction CREATE DATABASE.
+C'est un model/template qui sera utilisé lors de l'utilisation de l'instruction CREATE DATABASE.
 
-Si des modifications sont apportées à la base Model, qui va en bénéficier ?
+3.*Si des modifications sont apportées à la base Model, qui va en bénéficier ?*
 
 - C. Les bases qui sont créées par la suite qui vont utiliser ce model
 
-Quels sont les groupes de fichiers créés par défaut sur une base de données ?
+4.*Quels sont les groupes de fichiers créés par défaut sur une base de données ?*
 
 - C. Primary
 
-Quel est le nom du groupe de fichiers utilisé par les tables systèmes ?
+5.*Quel est le nom du groupe de fichiers utilisé par les tables systèmes ?*
 
 - B. Primary
 
-Est-il possible de définir une table sur un fichier précis ?
+6.*Est-il possible de définir une table sur un fichier précis ?*
 
 - B. Non
 
-Dans quel sens est-il possible de partitionner une table ?
+7.*Dans quel sens est-il possible de partitionner une table ?*
 
 - B. Horizontalement
 
-Combien de fichiers, contient, au minimum un groupe de fichiers ?
+8.*Combien de fichiers, contient, au minimum un groupe de fichiers ?*
 
-- A. 0
+- A. Oui
 
-Est-il possible de déplacer un fichier d'un groupe de fichiers vers un autre ?
+9.*Est-il possible de déplacer un fichier d'un groupe de fichiers vers un autre ?*
 
-- B. Oui, à l'exception des fichiers qui appartiennent au groupe PRIMARY
+- C. 25 % d'espace libre
 
-Lorsque l'option AUTO_SHRINK est activée, à partir de quelle quantité d'espace libre le fichier est-il réduit de façon automatique ?
+10.*Lorsque l'option AUTO_SHRINK est activée, à partir de quelle quantité d'espace libre le fichier est-il réduit de façon automatique ?*
 
-- E. Le pourcentage d'espace libre est à fixer lorsque l'option AUTO_SHRINK est activée
+- C. 25 % d'espace libre
 
-Le fichier principal de données ppal.mdf a été créé en même temps que la base avec une taille initiale de 10 Mo. Ce fichier est paramétré en croissance automatique. Des tables utilisateurs ont été définies sur le groupe de fichiers PRIMARY, tant et si bien que le fichier a atteint une taille de 20 Mo. Les tables utilisateurs sont supprimées. Le  fichier ne contient plus que 4 Mo d'information. Le paramètre  AUTO_SHRINK est activé sur la base de données. Quelle est la taille du  fichier ppal.mdf après que le processus de réduction automatique a été  exécuté ?
+11.*Le fichier principal de données ppal.mdf a été créé en même temps que la base avec une taille initiale de 10 Mo. Ce fichier est paramétré en croissance automatique. Des tables utilisateurs ont été définies sur le groupe de fichiers PRIMARY, tant et si bien que le fichier a atteint une taille de 20 Mo. Les tables utilisateurs sont supprimées. Le  fichier ne contient plus que 4 Mo d'information. Le paramètre  AUTO_SHRINK est activé sur la base de données. Quelle est la taille du  fichier ppal.mdf après que le processus de réduction automatique a été  exécuté ?*
 
-- C. 4 Mo
+- B. 10 Mo
 
-Sur une table de base de données combien d'index non-clustered est-il possible de définir ?
+12.*Sur une table de base de données combien d'index non-clustered est-il possible de définir ?*
 
-- E. 999 sur SQL Server 2008 qu'il y ait ou pas de clé primaire
+- D. 249 sur SQL Server 2005 qu'il y ait ou pas de clé primaire
 
 https://msdn.microsoft.com/en-us/library/ms143432(v=SQL.100).aspx 
 
-Pour être en mesure de définir un index sur une colonne de type  xml, la table doit-elle obligatoirement disposer d'une contrainte de clé primaire ?
+13.*Pour être en mesure de définir un index sur une colonne de type  xml, la table doit-elle obligatoirement disposer d'une contrainte de clé primaire ?*
 
-- B. Non un index unique est suffisant
+- A. Oui
 
-La compression des données est :
+14.*La compression des données est :*
 
 - C. Configurable au niveau de chaque table
 

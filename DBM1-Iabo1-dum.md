@@ -1,4 +1,4 @@
-# SEM1 installation de base
+
 
 ## Prérequis
 
@@ -282,47 +282,55 @@ dbm\administrator
 
 ## Joindre serveur linux au domain
 
-Installer les paquets requis
+Sur la machine Linux, appliquer la configuration réseaux requis pour pouvoir interroger le serveur DNS de l'AD.
 
 ```
-apt -y install realmd sssd sssd-tools libnss-sss libpam-sss adcli samba-common-bin oddjob oddjob-mkhomedir packagekit 
-```
-
-Ajouter le serveur DNS dans la configuration réseau du serveur
-
-```
-sudo nano /etc/netplan/00-installer-config.yaml
-```
-
-```
-# This is the network config written by 'subiquity'
 network:
   ethernets:
     ens33:
-      dhcp4: no
       addresses:
-        - 192.168.6.40/24
+      - 192.168.6.150/24
+      gateway4: 192.168.6.2
       nameservers:
-          addresses: [192.168.6.45]
-      routes:
-      - to: default
-        via: 192.168.6.2
-  version:
+        addresses: [192.168.6.151]
+        search: [dbm.local]
+  version: 2
 ```
 
+Sur l'AD, ajouter les enregistrement DNS requis requis pour la machine linux
+
+![image-20240325111147197](./assets/image-20240325111147197.png)
+
+![image-20240325111212475](./assets/image-20240325111212475.png)
+
+Effectuer un ping des points suivant pour valider la configuration
+
 ```
-netplan apply
+ping dbm.local
+ping srvad.dbm.local
+nslookup 192.168.6.151
 ```
 
-Verification de la résolution de nom pour joindre le domain
+Installer les parquets requis pour joindre le domain
 
 ```
-root@dbm1-lin-sqlsrv:~# realm discover DBM.IRS
-dbm.irs
+sudo apt-get install realmd krb5-user software-properties-common python3-software-properties packagekit
+sudo apt-get install adcli libpam-sss libnss-sss sssd sssd-tools
+```
+
+Entrer le nom du realm **en majuscule**
+
+Vérifier dans le fichier /etc/krb5.conf que les informations sont correcte
+
+Faire un realm discover pour valider
+
+```
+ubu@srvdbm:~$ realm discover dbm.local
+dbm.local
   type: kerberos
-  realm-name: DBM.IRS
-  domain-name: dbm.irs
-  configured: no
+  realm-name: DBM.LOCAL
+  domain-name: dbm.local
+  configured: kerberos-member
   server-software: active-directory
   client-software: sssd
   required-package: sssd-tools
@@ -331,42 +339,26 @@ dbm.irs
   required-package: libpam-sss
   required-package: adcli
   required-package: samba-common-bin
-root@dbm1-lin-sqlsrv:~#
+  login-formats: %U@dbm.local
+  login-policy: allow-realm-logins
+ubu@srvdbm:~$
 ```
 
-joindre au domain
+Changer le nom d'hote de la machine linux en ajouter le nom de domaine
 
-```
-root@dbm1-lin-sqlsrv:~# realm join DBM.IRS
-Password for Administrator:
-```
-
-```
-root@dbm1-lin-sqlsrv:~# id Administrator@dbm.irs
-uid=1218200500(administrator@dbm.irs) gid=1218200513(domain users@dbm.irs) groups=1218200513(domain users@dbm.irs),1218200520(group policy creator owners@dbm.irs),1218200518(schema admins@dbm.irs),1218200512(domain admins@dbm.irs),1218200572(denied rodc password replication group@dbm.irs),1218200519(enterprise admins@dbm.irs)
-root@dbm1-lin-sqlsrv:~#
+```bash
+sudo hostname srvdb.dbm.local
 ```
 
-### Validation
+Joindre le domaine
 
-Input
-
-Test connexion avec un utilisateur du domain
-
-```
-ubu@dbm1-lin-sqlsrv:~$ su john.doe@dbm.irs
-Password:
+```bash
+sudo realm join dbm.local -U 'administrator@DBM.LOCAL' -v
 ```
 
-output
+Informations côté AD
 
-```
-john.doe@dbm.irs@dbm1-lin-sqlsrv:/home/ubu$
-john.doe@dbm.irs@dbm1-lin-sqlsrv:/home/ubu$ sudo apt update
-[sudo] password for john.doe@dbm.irs:
-john.doe@dbm.irs is not in the sudoers file.  This incident will be reported.
-john.doe@dbm.irs@dbm1-lin-sqlsrv:/home/ubu$
-```
+![image-20240325111928546](./assets/image-20240325111928546.png)
 
 ### Sources
 

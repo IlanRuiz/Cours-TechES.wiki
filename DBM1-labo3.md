@@ -1,3 +1,44 @@
+## Questionnaire
+
+1. *Les utilisateurs sont définis au niveau* :
+- B. Base de données
+
+2. *Pour travailler sur une base de données, est-il nécessaire de posséder un compte utilisateur nominatif ?*
+- B. Non.
+
+3. *À quoi servent les rôles ?*
+- C. Définir des groupes de privilèges
+
+4. *Quel(s) type(s) de rôle est-il possible d'accorder à un utilisateur ?*
+   - B. Rôle de base de données
+   - C. Rôle personnalisé
+
+5. *Quelle instruction faut-il utiliser pour enlever un privilège à un utilisateur ?*
+- B. REVOKE.
+
+6. *À quel niveau est-il possible de définir ses propres rôles ?*
+- C. Base de données
+
+7. *Quel rôle permet d'accorder les privilèges d'administration d'une base ?*
+- D. db_owner
+
+8. *En tant qu'administrateur du serveur sur lequel s'exécute l'instance SQL server, de quels privilèges je dispose par défaut au niveau de SQL Server ?*
+- D. SysAdmin
+
+9. *Est-il possible d'utiliser un rôle d'application depuis un script Transact SQL ?*
+- A. Oui
+
+10. *Quel type de privilège peut être accordé à un rôle d'application ?*
+    - A. Privilèges systèmes
+    - B. Privilèges objets
+
+11. *Quel est le rôle du compte d'utilisateur de base de données guest* 
+
+    C'est un compte qui est utilisé pour permettre de se connecter aux base de données lorsque la connexion utilisé n'est pas associé à un compte dans la base de donnée choisi
+
+12. *Si aucun schéma n'est associé à l'utilisateur de base de données, quel sera son schéma par défaut ?*
+- B. DBO
+
 ## 1. Configurer le mode de sécurité
 
 ```
@@ -5,15 +46,13 @@ USE Master;
 ALTER LOGIN [sa] WITH PASSWORD = 'Qaywsx123456'
 ```
 
-### 2.1 Définir une nouvelle connexion via Management Studio
+## 2. Définir une nouvelle connexion
 
-![image-20240219100750455](./assets/image-20240219100750455.png)
+1.
 
-<img src="./assets/image-20240219102956641.png" alt="image-20240219102956641" style="zoom:67%;" />
+![image-20240323161046721](./assets/image-20240323161046721.png)
 
-Le reste des paramètres est laissés par défaut
-
-### 2.2 Définir une nouvelle connexion via TSQL
+2.
 
 ```
 USE TSQL
@@ -27,186 +66,191 @@ ALTER LOGIN Pierre WITH DEFAULT_DATABASE = TSQL
 
 ## 3. Integrer des comptes et groupes Windows
 
-Création des utilisateurs via powershell
+1.
+
+![image-20240323161349947](./assets/image-20240323161349947.png)
+
+
+
+![image-20240323161439778](./assets/image-20240323161439778.png)
+
+2.
+
+![image-20240323161645659](./assets/image-20240323161645659.png)
+
+3.
 
 ```
-New-ADUser leon -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true                                                  New-ADUser rene -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true
-New-ADUser geraldine -AccountPassword (Read-Host -AsSecureString "Enter password") -PasswordNeverExpires $true -Enabled $true
+Use master;
+go
+create login  [DBM\leon] from windows with default_database=TSQL;
 ```
 
-mdp leon Tgbzhn123456
+4.
 
-Application du SPN
+![image-20240323161911382](./assets/image-20240323161911382.png)
 
-```
-setspn -A MSSQLSvc/dbm1-lin-sqlsrv:1433 DBM\leon
-setspn -A MSSQLSvc/dbm1-lin-sqlsrv.dbm.irs:1433 DBM\leon
-```
+### Validation des authentifications
 
-note: ne trouve pas le netbios du srv linux, donc passe la deuxième commande
+![image-20240323162504107](./assets/image-20240323162504107.png)
 
-Sur le srv linux
 
-installer kinit avec sudo apt install krb5-user
 
-```
-sudo kinit leon@DBM.IRS
+![image-20240323162101334](./assets/image-20240323162101334.png)
 
-sudo kvno leon@DBM.IRS
-#OUTPUT
-leon@DBM.IRS: kvno = 2
+![image-20240323162112067](./assets/image-20240323162112067.png)
 
-sudo kvno MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS
-#OUTPUT
-MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS: kvno = 2
-```
+![image-20240323162234741](./assets/image-20240323162234741.png)
 
-sur le srv de domain
+![image-20240325141850017](./assets/image-20240325141850017.png)
 
-```
-ktpass /princ MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS /ptype KRB5_NT_PRINCIPAL /crypto aes256-sha1 /mapuser DBM\leon /out mssql.keytab -setpass -setupn /kvno 2 /pass Tgbzhn123456
+![image-20240323162413831](./assets/image-20240323162413831.png)
 
-ktpass /princ MSSQLSvc/dbm1-lin-sqlsrv.dbm.irs:1433@DBM.IRS /ptype KRB5_NT_PRINCIPAL /crypto aes256-sha1 /mapuser DBM\leon /out mssql.keytab -setpass -setupn /kvno 2 /pass Tgbzhn123456
+![image-20240323162428925](./assets/image-20240323162428925.png)
 
-#OUTPUT
-Targeting domain controller: dbm1-win-dc.dbm.irs
-Using legacy password setting method
-Successfully mapped MSSQLSvc/dbm1-lin-sqlsrv:1433 to Leon.
-Key created.
-Output keytab to mssql.keytab:
-Keytab version: 0x502
-keysize 88 MSSQLSvc/dbm1-lin-sqlsrv:1433@DBM.IRS ptype 1 (KRB5_NT_PRINCIPAL) vno 2 etype 0x12 (AES256-SHA1) keylength 32 (0xb27a053b7588a690c3a6a4bfa7b03f8173295cd37787c2faa8161a4c06c7e931)
-PS C:\Users\Administrator>
-```
 
-Le fichier mssql.keytab se trouvera sous `C:\Users\Administrator`
 
-Envoyer le fichier au serveur sql
+## 4. Définir des utilisateurs de base de données
+
+1.
+
+![image-20240323153856559](https://github.com/IlanRuiz/Cours-TechES/assets/42832268/6008a351-48c3-4684-b770-0714a7b5d9ff)
+
+2.
 
 ```
-scp mssql.keytab ubu@192.168.6.40:/home/ubu
+use tsql; 
+go 
+create user leon from login [DBM\leon];
 ```
 
-Deplacement du fichier
+## 5. Travailler avec le compte guest
+
+1.
+
+![image-20240323163059611](./assets/image-20240323163059611.png)
+
+2.
 
 ```
-sudo mv mssql.keytab /var/opt/mssql/secrets
-sudo chown mssql:mssql /var/opt/mssql/secrets/mssql.keytab
-sudo chmod 400 /var/opt/mssql/secrets/mssql.keytab
+USE TSQL;
+GO
+grant connect to guest;
 ```
 
-Application des permissions
+Pierre parvient à accéder aux deux bases en utilisant la commande `use <dbname>;`
+
+## 6. Accorder des droits spécifiques
+
+1.
+
+![image-20240323163414224](./assets/image-20240323163414224.png)
+
+2.
 
 ```
-sudo /opt/mssql/bin/mssql-conf set network.privilegedadaccount leon
+USE TSQL;
+GO
+grant create table, create view, create procedure to leon;
 ```
 
-utilistion du keytab
+## 7. Définir un rôle de base de données
+
+1.
+
+![image-20240323164042807](./assets/image-20240323164042807.png)
 
 ```
-sudo /opt/mssql/bin/mssql-conf set network.kerberoskeytabfile /var/opt/mssql/secrets/mssql.keytab
+use ssms;
+go
+grant create table, create view, create procedure to roleSSMS;
 ```
 
-voir ca pour corriger erreur https://learn.microsoft.com/en-us/answers/questions/1283121/how-to-fix-login-failed-the-login-is-from-an-untru
-
-https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-active-directory-authentication?view=sql-server-ver16
-
-Essayer avec cette doc
-
-https://www.nocentino.com/posts/2021-12-1-sql-server-linux-active-directory/
-
-Installation des tools
+2.
 
 ```
-curl https://packages.microsoft.com/config/ubuntu/20.04/prod.list | sudo tee /etc/apt/sources.list.d/msprod.list
-sudo apt-get update 
-sudo apt-get -y install mssql-tools unixodbc-dev
-
-echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bash_profile
-echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bashrc
-source ~/.bashrc
+USE TSQL;
+GO
+create role roleTSQL;
+grant create table, create view, create procedure to roleTSQL;
 ```
 
-test
+## 8. Accorder des rôles de bases de données à des utilisateurs
+
+1.
+
+![image-20240323154046368](./assets/image-20240323154046368.png)
+
+![image-20240323154116522](./assets/image-20240323154116522.png)
+
+1.2
+
+![image-20240323154300096](./assets/image-20240323154300096.png)
+
+![image-20240323154337923](./assets/image-20240323154337923.png)
+
+2
 
 ```
-sqlcmd  -S localhost -U sa
+USE TSQL;
+GO
+EXEC sp_addrolemember @rolename='db_datareader', @membername='DBM\leon'
+EXEC sp_addrolemember @rolename='db_datawriter', @membername='guest'
+EXEC sp_addrolemember @rolename='roleTSQL', @membername='guest'
 ```
 
-output
+## 9. Interdire l'utilisation de certains privilèges
 
 ```
-ubu@dbm1-lin-sqlsrv:~$ sqlcmd  -S localhost -U sa
-Password:
-1> select @@version
-2> go
-
-
-
-
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Microsoft SQL Server 2022 (RTM-CU11) (KB5032679) - 16.0.4105.2 (X64)
-        Nov 14 2023 18:33:19
-        Copyright (C) 2022 Microsoft Corporation
-        Developer Edition (64-bit) on Linux (Ubuntu 22.04.3 LTS) <X64>
-
-
-(1 rows affected)
+USE TSQL;
+GO
+revoke create procedure, create function to leon;
 ```
 
-test de kerberos
+## 10. Définir un rôle d'application
 
-Install des tools
+1.
 
-```
-sudo apt-get install -y realmd krb5-user software-properties-common python3-software-properties packagekit adcli libpam-sss libnss-sss sssd sssd-tools adutil
-```
+![image-20240323164438122](./assets/image-20240323164438122.png)
 
-creation du ticket kerberos
+2.
 
 ```
-#utilisateur ad john doe
-kinit john.doe@DBM.IRS
+use SSMS;
+go
+grant create table, create view to roleApplication;
 ```
 
-validation
+## 11. Utiliser un rôle d'application
 
-```
-ubu@dbm1-lin-sqlsrv:~$ klist
-Ticket cache: FILE:/tmp/krb5cc_1000
-Default principal: john.doe@DBM.IRS
+1.
 
-Valid starting       Expires              Service principal
-02/26/2024 10:06:04  02/26/2024 20:06:04  krbtgt/DBM.IRS@DBM.IRS
-        renew until 02/27/2024 10:06:01
-```
+![image-20240323165051548](./assets/image-20240323165051548.png)
 
-test avec le ssh
+L'utilisateur n'a pas les permissions
 
-```
-#Dns cofiguré sur ad
-ssh -l john.doe@dbm.irs dbm1-lin-sqlsrv.dbm.irs
-```
+2.
 
-OK
+![image-20240325103044211](./assets/image-20240325103044211.png)
 
-sql server service account 
+![image-20240325102527832](./assets/image-20240325102527832.png)
 
-avoir un ticket kerberos 
+L'utilisateur utilise le rôle d'application qui possède les privilèges pour effectuer l'opération
 
-purger l'ancien avec kdestroy
+### source
 
-```
-ubu@dbm1-lin-sqlsrv:~$ kinit administrator@DBM.IRS
-Password for administrator@DBM.IRS:
-ubu@dbm1-lin-sqlsrv:~$ klist
-Ticket cache: FILE:/tmp/krb5cc_1000
-Default principal: administrator@DBM.IRS
+https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-ad-auth-adutil-tutorial?view=sql-server-ver16
 
-Valid starting       Expires              Service principal
-02/26/2024 10:14:12  02/26/2024 20:14:12  krbtgt/DBM.IRS@DBM.IRS
-        renew until 02/27/2024 10:14:07
-```
+https://learn.microsoft.com/en-us/sql/t-sql/statements/create-login-transact-sql?view=sql-server-ver16
 
+https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-transact-sql?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/create-user-transact-sql?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/relational-databases/policy-based-management/guest-permissions-on-user-databases?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/create-role-transact-sql?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-addrolemember-transact-sql?view=sql-server-ver16
+
+https://learn.microsoft.com/en-us/sql/t-sql/statements/revoke-transact-sql?view=sql-server-ver16
